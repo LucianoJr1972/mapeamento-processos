@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapeamento de Processos — Troca de ERP</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    :root{
+      --bg:#14181a; --surface:#1b2023; --surface-alt:#20272a; --ink:#e7eae6; --ink-muted:#9bada6;
+      --border:#313c3e; --border-soft:#242c2e;
+      --daniel:#d8a257; --daniel-soft:#332a1c; --fabio:#6fbba6; --fabio-soft:#1c2e29; --jeferson:#8fa9d4; --jeferson-soft:#1e2530;
+    }
+  }
+  :root{
+    --bg:#eef0ec; --surface:#ffffff; --surface-alt:#e3e7e0; --ink:#1c2321; --ink-muted:#57625c;
+    --border:#ccd2c9; --border-soft:#dde1d8;
+    --daniel:#8f5b21; --daniel-soft:#f3e6d3; --fabio:#2e7561; --fabio-soft:#dcece6; --jeferson:#3d5a80; --jeferson-soft:#dee6f0;
+    --font-display:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  :root[data-theme="dark"]{
+    --bg:#14181a; --surface:#1b2023; --surface-alt:#20272a; --ink:#e7eae6; --ink-muted:#9bada6;
+    --border:#313c3e; --border-soft:#242c2e;
+    --daniel:#d8a257; --daniel-soft:#332a1c; --fabio:#6fbba6; --fabio-soft:#1c2e29; --jeferson:#8fa9d4; --jeferson-soft:#1e2530;
+  }
+  :root[data-theme="light"]{
+    --bg:#eef0ec; --surface:#ffffff; --surface-alt:#e3e7e0; --ink:#1c2321; --ink-muted:#57625c;
+    --border:#ccd2c9; --border-soft:#dde1d8;
+    --daniel:#8f5b21; --daniel-soft:#f3e6d3; --fabio:#2e7561; --fabio-soft:#dcece6; --jeferson:#3d5a80; --jeferson-soft:#dee6f0;
+  }
+
+  *{box-sizing:border-box;}
+  html, body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  code, .mono{ font-family:var(--font-mono); font-size:0.85em; }
+
+  /* ---- password gate ---- */
+  #gate{
+    position:fixed; inset:0; z-index:100; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:1.5rem;
+  }
+  #gate.hidden{ display:none; }
+  #gate-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:6px;
+    padding:2rem 2.25rem; max-width:340px; width:100%;
+  }
+  #gate-card .eyebrow{
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.12em;
+    font-size:0.68rem; color:var(--ink-muted); font-weight:600;
+  }
+  #gate-card h2{
+    font-family:var(--font-display); font-size:1.4rem; margin:0.2rem 0 0.4rem; font-weight:700;
+  }
+  #gate-card p{
+    font-size:0.85rem; color:var(--ink-muted); margin:0 0 1.1rem; max-width:none;
+  }
+  #gate-password{
+    width:100%; font-family:var(--font-body); font-size:1rem; padding:0.6rem 0.7rem;
+    border:1px solid var(--border); border-radius:4px; background:var(--bg); color:var(--ink);
+    margin-bottom:0.85rem;
+  }
+  #gate-password:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+  #gate-card button{
+    width:100%; font-family:var(--font-display); font-weight:700; font-size:0.95rem;
+    padding:0.6rem 0.7rem; border-radius:4px; border:1px solid var(--ink);
+    background:var(--ink); color:var(--bg); cursor:pointer;
+  }
+  #gate-card button:hover{ opacity:0.9; }
+  #gate-error{
+    display:none; color:#b3492f; font-size:0.82rem; margin:0.7rem 0 0;
+  }
+  #content.hidden{ display:none; }
+
+  .wrap{ max-width:880px; margin:0 auto; padding:2.5rem 1.5rem 6rem; }
+
+  header.masthead{
+    display:flex; flex-direction:column; gap:0.35rem;
+    padding-bottom:1.5rem; border-bottom:1px solid var(--border);
+    margin-bottom:1.75rem;
+  }
+  .eyebrow{
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.14em;
+    font-size:0.72rem; color:var(--ink-muted); font-weight:600;
+  }
+  h1{
+    font-family:var(--font-display); font-weight:700; font-size:2rem; margin:0.1rem 0 0;
+    text-wrap:balance; letter-spacing:0.01em;
+  }
+  .meta-line{
+    font-family:var(--font-display); font-size:0.85rem; color:var(--ink-muted);
+    margin-top:0.4rem; display:flex; flex-wrap:wrap; gap:0.4rem 1rem;
+  }
+  .meta-line b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+
+  .callout{
+    background:var(--surface-alt); border:1px solid var(--border);
+    border-left:3px solid var(--ink-muted);
+    border-radius:2px; padding:0.9rem 1.1rem; margin-bottom:2rem;
+    font-family:var(--font-display); font-size:0.9rem;
+  }
+  .callout .callout-title{
+    font-weight:700; text-transform:uppercase; letter-spacing:0.08em; font-size:0.72rem;
+    color:var(--ink-muted); margin-bottom:0.45rem; display:block;
+  }
+  .callout ul{ margin:0.3rem 0 0; padding-left:1.1rem; }
+  .callout li{ margin-bottom:0.15rem; }
+
+  nav.tabs{
+    position:sticky; top:0; z-index:5; background:var(--bg);
+    display:flex; gap:0.4rem; padding:0.75rem 0; margin-bottom:2rem;
+    border-bottom:1px solid var(--border);
+  }
+  nav.tabs button{
+    font-family:var(--font-display); font-weight:700; font-size:0.95rem;
+    letter-spacing:0.01em; padding:0.5rem 1rem; border-radius:3px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink-muted);
+    cursor:pointer; transition:background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  nav.tabs button:hover{ border-color:var(--ink-muted); }
+  nav.tabs button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  nav.tabs button[data-person="daniel"].active{ background:var(--daniel-soft); color:var(--daniel); border-color:var(--daniel); }
+  nav.tabs button[data-person="fabio"].active{ background:var(--fabio-soft); color:var(--fabio); border-color:var(--fabio); }
+  nav.tabs button[data-person="jeferson"].active{ background:var(--jeferson-soft); color:var(--jeferson); border-color:var(--jeferson); }
+
+  section.person{ display:none; }
+  section.person.active{ display:block; }
+
+  .person-head{
+    display:flex; align-items:baseline; gap:0.75rem; margin-bottom:0.35rem; flex-wrap:wrap;
+  }
+  .person-head h2{
+    font-family:var(--font-display); font-size:1.5rem; margin:0; font-weight:700;
+  }
+  .role-tag{
+    font-family:var(--font-display); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em;
+    padding:0.2rem 0.55rem; border-radius:2px; font-weight:700;
+  }
+  section[data-person="daniel"] .role-tag{ background:var(--daniel-soft); color:var(--daniel); }
+  section[data-person="fabio"] .role-tag{ background:var(--fabio-soft); color:var(--fabio); }
+  section[data-person="jeferson"] .role-tag{ background:var(--jeferson-soft); color:var(--jeferson); }
+  .person-sub{
+    font-family:var(--font-display); font-size:0.85rem; color:var(--ink-muted); margin:0 0 2rem;
+  }
+
+  h3.section-title{
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.09em;
+    font-size:0.8rem; color:var(--ink-muted); font-weight:700;
+    margin:2.25rem 0 1.1rem; padding-top:1.5rem; border-top:1px solid var(--border-soft);
+  }
+  h3.section-title:first-of-type{ border-top:none; padding-top:0; margin-top:0; }
+
+  .process{
+    background:var(--surface); border:1px solid var(--border); border-radius:4px;
+    padding:1.25rem 1.4rem 1.35rem; margin-bottom:1.25rem;
+  }
+  .process-head{
+    display:flex; justify-content:space-between; align-items:baseline; gap:1rem;
+    flex-wrap:wrap; margin-bottom:0.9rem;
+  }
+  .process-title{
+    font-family:var(--font-display); font-weight:700; font-size:1.05rem; margin:0;
+  }
+  .process-source{
+    font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted);
+    white-space:nowrap;
+  }
+  ol.steps{
+    list-style:none; margin:0; padding:0;
+    border-left:2px solid var(--border);
+    margin-left:0.55rem;
+  }
+  section[data-person="daniel"] ol.steps{ border-left-color:var(--daniel); }
+  section[data-person="fabio"] ol.steps{ border-left-color:var(--fabio); }
+  section[data-person="jeferson"] ol.steps{ border-left-color:var(--jeferson); }
+
+  ol.steps li{
+    position:relative; padding:0 0 0.85rem 1.4rem; font-size:0.94rem;
+  }
+  ol.steps li:last-child{ padding-bottom:0; }
+  ol.steps li::before{
+    content:attr(data-n);
+    position:absolute; left:-0.72rem; top:0.05rem;
+    width:1.35rem; height:1.35rem; border-radius:50%;
+    background:var(--surface); border:2px solid var(--border);
+    font-family:var(--font-display); font-weight:700; font-size:0.68rem;
+    display:flex; align-items:center; justify-content:center; color:var(--ink-muted);
+  }
+  section[data-person="daniel"] ol.steps li::before{ border-color:var(--daniel); color:var(--daniel); }
+  section[data-person="fabio"] ol.steps li::before{ border-color:var(--fabio); color:var(--fabio); }
+  section[data-person="jeferson"] ol.steps li::before{ border-color:var(--jeferson); color:var(--jeferson); }
+
+  .branch-label{
+    font-family:var(--font-display); font-weight:700; font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--ink-muted); margin:0.9rem 0 0.5rem;
+  }
+
+  details.transcript{
+    background:var(--surface); border:1px solid var(--border); border-radius:4px;
+    margin-bottom:0.6rem; overflow:hidden;
+  }
+  details.transcript summary{
+    cursor:pointer; list-style:none; padding:0.75rem 1.1rem;
+    display:flex; justify-content:space-between; align-items:center; gap:1rem;
+    font-family:var(--font-display); font-weight:700; font-size:0.9rem;
+  }
+  details.transcript summary::-webkit-details-marker{ display:none; }
+  details.transcript summary::after{
+    content:"+"; font-size:1.1rem; color:var(--ink-muted); font-weight:400;
+    transition:transform 0.15s;
+  }
+  details.transcript[open] summary::after{ content:"–"; }
+  details.transcript summary .dur{
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted); font-weight:400;
+    font-variant-numeric:tabular-nums;
+  }
+  .transcript-body{
+    padding:0 1.1rem 1.1rem; font-size:0.96rem; border-top:1px solid var(--border-soft);
+    margin-top:0.1rem; padding-top:0.9rem;
+  }
+  .transcript-body p{ margin:0; max-width:68ch; }
+
+  footer.doc-footer{
+    margin-top:3rem; padding-top:1.25rem; border-top:1px solid var(--border);
+    font-family:var(--font-display); font-size:0.78rem; color:var(--ink-muted);
+  }
+
+  @media (max-width:600px){
+    h1{ font-size:1.55rem; }
+    nav.tabs{ overflow-x:auto; }
+    .wrap{ padding:1.5rem 1rem 4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div id="gate-card">
+    <span class="eyebrow">Mais Soluções Industriais S/A</span>
+    <h2>Acesso restrito</h2>
+    <p>Digite a senha para ver o mapeamento de processos.</p>
+    <form id="gate-form" autocomplete="off">
+      <input id="gate-password" type="password" placeholder="Senha" autocomplete="new-password" required>
+      <button type="submit">Entrar</button>
+      <p id="gate-error">Senha incorreta. Tente novamente.</p>
+    </form>
+  </div>
+</div>
+
+<div id="content" class="hidden">
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="eyebrow">Mais Soluções Industriais S/A · Levantamento AS-IS</span>
+    <h1>Mapeamento de Processos — Troca de ERP</h1>
+    <div class="meta-line">
+      <span>10 ago 2026</span>
+      <span><b>17</b> áudios · <b>3</b> responsáveis · <b>~28min</b> transcritos</span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <span class="callout-title">A confirmar com Daniel</span>
+    Termos que a transcrição automática não reconheceu com segurança — ajustar nos documentos depois da conversa:
+    <ul>
+      <li><code>SKS</code> — nome do documento fiscal mensal enviado à contabilidade (áudio Daniel 1)</li>
+      <li><code>ESPAD</code> / <code>ESPEG</code> — provavelmente <b>SPED</b> (Contribuições / ICMS-IPI)</li>
+      <li><code>CEBRAI</code> — sistema usado para ler arquivos de importação (áudio Jeferson 5)</li>
+      <li><code>AXIS</code> / <code>DAX</code> — nome do cliente da remessa em demonstração (áudio Daniel 6)</li>
+    </ul>
+  </div>
+
+  <nav class="tabs">
+    <button data-person="daniel" class="active">Daniel</button>
+    <button data-person="fabio">Fábio</button>
+    <button data-person="jeferson">Jeferson</button>
+  </nav>
+
+  <!-- ============ DANIEL ============ -->
+  <section class="person active" data-person="daniel">
+    <div class="person-head">
+      <h2>Daniel</h2>
+      <span class="role-tag">Fiscal · Tributário</span>
+    </div>
+    <p class="person-sub">9 áudios · 5 processos distintos + 1 nota de esclarecimento</p>
+
+    <h3 class="section-title">Fluxos identificados</h3>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Envio mensal de documentos fiscais à contabilidade (2M)</h3>
+        <span class="process-source mono">Daniel 1</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">No 1º dia útil do mês, separar os documentos <code>SKS</code> referentes ao mês anterior — serviços prestados/tomados e notas de entrada/saída de produtos.</li>
+        <li data-n="2">Digitalizar os documentos físicos de serviços prestados/tomados que ficam no arquivo.</li>
+        <li data-n="3">Enviar tudo (digitais + digitalizados) por e-mail e pelo portal da 2M — matriz e filiais recebem separadamente.</li>
+        <li data-n="4">Emitir relatório do sistema com as notas de entrada e saída para conferência.</li>
+        <li data-n="5">Iniciar a conferência dos valores lançados no SPED.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Elaboração do SPED Contribuições</h3>
+        <span class="process-source mono">Daniel 2–5</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Abrir o <b>FD Contribuições</b> — sistema à parte do ERP — e filtrar o mês de referência da filial.</li>
+        <li data-n="2">No comando de geração, marcar a opção <code>12 — Contribuição Cumulativa</code> e informar o valor de PIS apurado pelo sistema.</li>
+        <li data-n="3">Repetir o mesmo comando para informar o valor de COFINS apurado.</li>
+        <li data-n="4">Gerar o arquivo da filial e, em seguida, repetir os passos 1–3 para a filial importadora.</li>
+        <li data-n="5">Abrir o sistema da matriz, importar os arquivos gerados pelas duas filiais e aglutinar em um único arquivo consolidado.</li>
+        <li data-n="6">Importar o arquivo consolidado no sistema do governo para apuração — ele aponta erros e ajustes necessários.</li>
+        <li data-n="7">Corrigir os apontamentos (ex.: valor inválido no campo <code>DT</code> — nesse caso, acionar a origem/suporte para resolver).</li>
+        <li data-n="8">Encaminhar o arquivo corrigido para a 2M, que faz sua própria apuração.</li>
+        <li data-n="9">Se a 2M identificar novo ajuste, ela devolve o arquivo para correção.</li>
+        <li data-n="10">Assinar o arquivo final e reencaminhar à 2M, que transmite ao governo.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Emissão de NF de retorno — remessa recebida em demonstração</h3>
+        <span class="process-source mono">Daniel 6</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Localizar a nota fiscal de terceiro original no ERP (aba Nota Fiscal de Terceiro).</li>
+        <li data-n="2">Em Opções de Cadastro → ícone de evolução, informar o CFOP de retorno na linha do item.</li>
+        <li data-n="3">Informar o bloco fiscal e imprimir; na tela seguinte, preencher os dados da transportadora responsável pela coleta.</li>
+        <li data-n="4">Conferir a aba Totais/Impostos — o sistema pode puxar uma base de cálculo de ICMS que a nota original não tinha; zerar o campo quando divergente.</li>
+        <li data-n="5">Conferir item a item; quando o CST/IBS não for identificado automaticamente, preencher manualmente com dois cliques no campo.</li>
+        <li data-n="6">Corrigir o texto de dados adicionais — o sistema costuma puxar "evolução de compra" quando deveria ser "retorno de material recebido em demonstração".</li>
+        <li data-n="7">Conferir dados do fornecedor e emitir a nota.</li>
+        <li data-n="8">Gerar as vias para a logística (Fábio/Rodrigo) prepararem a embalagem e solicitarem a coleta.</li>
+        <li data-n="9">Encaminhar os arquivos fiscais da nota ao fornecedor.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Controle de NF de demonstração emitida — prazo de 60 dias</h3>
+        <span class="process-source mono">Daniel 7</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Receber do solicitante os dados do cliente destinatário, os códigos dos itens e se o valor será real ou simbólico.</li>
+        <li data-n="2">Emitir a nota e encaminhar PDF/XML ao solicitante e à empresa que vai receber o material.</li>
+        <li data-n="3">Acompanhar o prazo de 60 dias para o retorno do material.</li>
+        <li data-n="4">15–20 dias antes do vencimento, avisar o solicitante e a empresa destinatária sobre o prazo.</li>
+        <li data-n="5">Se o material não retornar fisicamente, tratar via nota fiscal simbólica de contra-entrada.</li>
+        <li data-n="6">Operação correta: material retorna fisicamente e a NF de retorno é emitida dentro do prazo de 60 dias — independente de a nota original ser simbólica ou não.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Conferência de impostos retidos em NF de serviços antes do pagamento</h3>
+        <span class="process-source mono">Daniel 8</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">A contabilidade faz a apuração e envia a guia de pagamento (serviços tomados + prestados, valores somados).</li>
+        <li data-n="2">Extrair do ERP um relatório nota a nota com os impostos aplicados.</li>
+        <li data-n="3">Conferir a guia contra o relatório.</li>
+        <li data-n="4">Se estiver de acordo, encaminhar ao financeiro para pagamento dentro do vencimento.</li>
+        <li data-n="5">Se divergente, contatar a contabilidade para corrigir o boleto antes de liberar o pagamento.</li>
+      </ol>
+      <p class="branch-label">Nota de esclarecimento — Daniel 9</p>
+      <p style="font-size:0.9rem; color:var(--ink-muted); margin:0;">SPED ICMS/IPI confere as informações de ICMS e IPI; SPED Contribuições confere a apuração de PIS e COFINS — são conferências separadas.</p>
+    </div>
+
+    <h3 class="section-title">Transcrições</h3>
+
+    <details class="transcript">
+      <summary>Daniel 1 <span class="dur mono">1:16</span></summary>
+      <div class="transcript-body"><p>Todos os meses nós devemos encaminhar para contabilidade os documentos SKS referente às operações do mês anterior. Nesses casos a gente deve encaminhar preferencialmente no primeiro dia útil do mês subsequente. Nesse caso hoje é o 1º de julho às 10h55 eu vou dar início à preparação dos documentos referente às operações de junho. Esses documentos são as nossas SKS de serviços prestados e tomados e notas SKS de entrada e de saída dos produtos. No caso das nossas SKS de serviços prestados e tomados, além dos documentos digitais, nós precisamos digitalizar os documentos físicos que estão aqui no arquivo, encaminhar juntamente com os digitais. Eu vou iniciar esse processo agora. Hoje é 1º de julho às 10h56. No caso a 2M que atende a matriz nós devemos mandar, além dos documentos a matriz, os documentos às filiais. Esses processos dos documentos SKS foram finalizados agora, foram enviados por e-mail em passas e-pada e pelo portal N disponibilizado pela 2M. A próxima etapa agora é emitir o relatório do sistema das nossas SKS de entrada e de saída fazer a conferência para poder iniciar a conferência dos valores lançados no ESPED.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 2 <span class="dur mono">0:49</span></summary>
+      <div class="transcript-body"><p>Eu vou iniciar agora o processo de elaboração do ESPAD Contribuições. Esse arquivo precisa ser encaminhado para 2M todo mês, né? Nós estamos no mês de julho, eu preciso encaminhar o arquivo referente à competência de junho, do dia 1º ao dia 30 de junho. A primeira coisa que a gente precisa fazer aqui é acessar um sistema da origem que não é o IS, é um sistema próprio para buscar esse arquivo, chama FD Contribuições. A primeira etapa dele é buscar. O arquivo da filial, referente a junho, o arquivo da filial importadora, referente a junho, e aglutinar junto com o arquivo da matriz esses dois arquivos. Eu vou iniciar o processo aqui abrindo esse FD Contribuições e filtrar aqui o mês que eu quero referente a filial.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 3 <span class="dur mono">1:01</span></summary>
+      <div class="transcript-body"><p>Esse é o áudio 2, referente a FD Contribuições. Antes da finalização desse processo na geração do arquivo, é aberto uma nova aba que o sistema me mostra. É o valor acumulado do PIS. E esse valor deve ser informado aqui em um campo próprio, que eu devo fazer o comando, né? Então eu começo aqui dando mais no sistema, marcando a opção 12 Contribuição Cumulativa e informando aqui no campo valor o valor do PIS que o sistema apurou. Depois de informar o PIS, o sistema abre uma nova aba, me dando o valor da apuração do CoFins, que deve ser informado da mesma forma. Vou apertar um botão mais aqui no sistema, marcar a opção 12 e informar o valor de CoFins que o sistema apurou. Geração do arquivo da filhão importadora foi finalizada e agora vou iniciar o processo da filhão 2.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 4 <span class="dur mono">1:50</span></summary>
+      <div class="transcript-body"><p>Após ter realizado a geração dos arquivos das filiais, eu vou abrir novamente o sistema, só que agora o da matriz e dentro do sistema da matriz eu preciso aglutinar esses arquivos que foram gerados das filiais. Eu vou aqui em importação dos dados de filiais, importo os arquivos e peço para gerar o arquivo da matriz. Todos os valores das movimentações que aconteceram no mês de junho vai ser efetuado através de um arquivo e esse arquivo da matriz que é encaminhado para a contabilidade de fazer aporação em as conferências. Após geração desses arquivos no sistema da origem, no FD Contribuições, é necessário abrir um sistema que é do governo para inserir esse arquivo e para que esse sistema do governo faça uma aporação. E através do sistema do governo que é demonstrado os erros que apareceram nesse arquivo, os ajustes necessários que a gente deve fazer e as correções. Depois de ter feito esses ajustes, correções, esse arquivo é encaminhado para 2M. A 2M faz uma aporação e qualquer ajuste necessário, ela me devolve esse arquivo para me corrigir e esse processo é finalizado. O arquivo é assinado e encaminhado para 2M novamente transmitir para o governo. Na finalização da geração desse arquivo da matriz foi identificado pelo sistema um erro. O valor contido no campo DT não é válido. Nesse caso é necessário que eu chame a origem para poder verificar e resolver esse problema.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 5 <span class="dur mono">0:05</span></summary>
+      <div class="transcript-body"><p>Depois de realizar a correção, o fã encaminha do pra 2M.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 6 <span class="dur mono">2:50</span></summary>
+      <div class="transcript-body"><p>Eu vou iniciar agora o novo processo que é a emissão de uma nota fiscal de retorno referente a uma remessa de demonstração que nós recebemos da AXIS. No sistema no sistema easy para buscar nota fiscal para a gente fazer o retorno do material eu vou em na aba nota siscar de financeiro, nota siscar de terceiro, busco aqui pelo número da nota, vou em opções de cadastro, no ícone de evolução, na nova tela que se abre na primeira etapa eu vou clicar na linha do item, clicar com a seta para baixo e digitar o CFOP de retorno dessa nota. Na próxima tela na segunda etapa eu vou digitar aqui o bloco fiscal e clico em imprimir. Na nova tela que se abre na aba principal eu vou digitar os dados da transportadora responsável por essa coleta. Na próxima aba de totais impostos eu vou verificar se essa nota que está sendo emitida buscou da outra nota que recebemos de demonstração as informações de valores e impostos. Nesse caso ele puxou uma base de cálculo de CMS, a nota fiscal DAX que recebemos não tinha essa base de cálculo, nesse caso vou zerar esse campo que foi a única divergência que eu encontrei. Na linha do produto eu vou verificando coluna por coluna se as informações estão corretas. Nesse caso aqui eu verifiquei que o campo de IBS, o sistema não identificou, não conseguiu puxar e para informá-lo eu vou dar dois cliques no campo de BCBS e formar o código CST correto correspondente à operação. Na próxima aba Carimbus eu vou verificar se o no campo de dados adicionais da nota foi puxado as informações correta nesse caso que não foi. O sistema puxou de evolução de compra referente à nota X mas a escrita deve ser retorno de material recebido em demonstração. Na próxima aba da empresa eu confiro essas informações do forneço 2 são corretas e clico aqui em imprimir. Na nova tela que se abre eu vou clicar em ok para concluir a operação. Depois a nota fiscal é emitida e eu vou ver duas vias para o setor de logística, no caso o Fábio e o Rodrigo, para eles fazerem a preparação da embalagem e solicitar a coleta contra a exportadora e em seguida eu encaminho os arquivos fiscais da nota fiscal para o fornecedor.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 7 <span class="dur mono">1:17</span></summary>
+      <div class="transcript-body"><p>No caso de emissão de nota fiscal de demonstração, o solicitante deve nos passar os dados do cliente da empresa que vai receber esse material em demonstração e informar os códigos dos itens. Inclusive informar se o valor vai ser o valor real do produto ou o valor simbólico. Nesse caso, a gente emite a nota em caminhos arquivos PDF e XML para o solicitante e para a empresa que vai receber esse material. Essa empresa tem um prazo de 60 dias para retornar com o material. A gente faz um acompanhamento durante 60 dias e próximo a data falta nos 15, 20 dias antes a gente comunica o solicitante, inclusive a empresa que o prazo está esperando e solicitando o retorno do material. Em alguns casos, o material não retorna, fisicamente, por algum alinhamento do solicitante da empresa. Às vezes o material fica, a gente recebe a nota fiscal simbólica, a gente entra na nota contra a outra que a gente emitiu a primeira vez e emitiu a nota fiscal. Mas a operação correta é que o material, independente se fosse simbólico ou não, retorne para a gente e a nota seja emitida para mais de retorno dentro do prazo de 60 dias.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 8 <span class="dur mono">0:55</span></summary>
+      <div class="transcript-body"><p>Além do expédio de contribuições, expédio fiscal, a gente também tem que conferir os impostos, que foram destacados nas nossas cais de serviços prestados e tomados. Nesse caso, após a contabilidade de fazer a aporação, ele encaminha para a gente a guia, para pagamento. Nessa guia atualmente vem os dois valores, tanto de serviços tomados quanto de serviços prestados. Antes de entregar para o financer realizar o pagamento, a gente extrai do nosso sistema um relatório onde vai ser destacado nota por nota e os impostos que foram aplicados naquela nota. A gente faz a conferência, se tiver de acordo, a gente caminha para o financeiro realizar o pagamento dentro do vencimento, ou se tiver divergente os valores, a gente entra em contato com a contabilidade, pede a correção desse boleto e só depois quer a gente encaminhar para o financeiro.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Daniel 9 <span class="dur mono">0:19</span></summary>
+      <div class="transcript-body"><p>Sobre o ESPEG é importante formar que no ESPEG e CMS-PI, a gente conferiu obviamente as informações dentro que estão a engenhar o imposto de CMS e o de IPI e o ESPEG contribuições, a gente faz, realiza a conferência das informações para a apuração do PIS e Cofins.</p></div>
+    </details>
+  </section>
+
+  <!-- ============ FABIO ============ -->
+  <section class="person" data-person="fabio">
+    <div class="person-head">
+      <h2>Fábio</h2>
+      <span class="role-tag">Faturamento · Vendas</span>
+    </div>
+    <p class="person-sub">3 áudios · 2 processos distintos</p>
+
+    <h3 class="section-title">Fluxos identificados</h3>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Faturamento de venda — pedido direto do cliente</h3>
+        <span class="process-source mono">Fábio 1</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Localizar o PV no sistema — o item já foi separado pela logística.</li>
+        <li data-n="2">Informar o número do pedido de compra do cliente e o número do item.</li>
+        <li data-n="3">Dar baixa no PV e clicar na impressora para iniciar o faturamento.</li>
+        <li data-n="4">Confirmar volume e número de série do item, conforme retorno passado pela logística.</li>
+        <li data-n="5">Na aba principal, preencher volume e peso.</li>
+        <li data-n="6">Conferir a aba de impostos contra a nota.</li>
+        <li data-n="7">Na aba de serviços, informar o vencimento e a condição de pagamento (ex.: parcela única, 60 dias da emissão).</li>
+        <li data-n="8">Preencher carimbo/mensagem do corpo da nota: finalidade (uso e consumo), dados bancários quando a condição for a prazo, número do PV e número de série.</li>
+        <li data-n="9">Conferir os dados da empresa contra o pedido de vendas.</li>
+        <li data-n="10">Confirmar a nota fiscal — o sistema gera o número da nota.</li>
+        <li data-n="11">Imprimir a via e encerrar o faturamento do pedido.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Faturamento de venda — Mercado Livre</h3>
+        <span class="process-source mono">Fábio 2, 3</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Localizar o PV do pedido recebido via portal Mercado Livre.</li>
+        <li data-n="2">Pegar número de série, volume, peso e quantidade a partir do retorno da logística.</li>
+        <li data-n="3">Conferir a aba de totais/impostos — valor de venda, ICMS e CST batendo com o sistema.</li>
+        <li data-n="4">Preencher carimbo/mensagem do corpo: finalidade (uso e consumo), canal de venda (Mercado Livre), número do PV e número de série.</li>
+        <li data-n="5">Conferir dados da empresa/comprador — nome, CPF, endereço e <b>CEP</b> batendo com o pedido (CEP divergente gera erro).</li>
+        <li data-n="6">Confirmar a nota fiscal.</li>
+        <li data-n="7">Voltar ao portal do Mercado Livre, localizar a venda e anexar o XML da nota emitida.</li>
+        <li data-n="8">Gerar a etiqueta de envio a partir do XML anexado.</li>
+        <li data-n="9">Repassar nota e etiqueta ao setor de logística para finalizar o processo.</li>
+      </ol>
+    </div>
+
+    <h3 class="section-title">Transcrições</h3>
+
+    <details class="transcript">
+      <summary>Fábio 1 <span class="dur mono">3:58</span></summary>
+      <div class="transcript-body"><p>Estou iniciando o PV 359891, que vai ser faturado. Estrada do cliente vale capa nema. Vou entrar no sistema, clicar no pd de venda, discurra o número do PV. Como o item já está separado através do setor logístico, dá mais. Vou estar acrescentando o número do pd de compra do cliente e o número do item. Como esse trato do item dá vale, tem 10. Pd de compra do cliente 415133274C1. Depois de efetuar o pd de compra e o número do item, estou tendo continuidade, dando baixa no PV, clicando na impressora na parte de cima para começar o fatoramento. Nessa primeira parte do fatoramento, eu consigo ter o retorno, que é o setor logístico que me propôs. Estou verificando que será um volume. Esse item contém o número de série. Já vou copiar o número de série. Vou clicar confirmar para começar o efetuar o fatoramento. Na parte principal, vou acrescentar um volume, que foi proposto de acordo com o setor logístico passo para mim, e um quilo. Nessa parte principal, como eu sei também como se trata de vale, é a transformadora dela, Vope. Depois de colocar todos esses itens, volume e peso, irei entrar em impostos, conferi se está batendo com a nota, tudo certo em impostos, o valorar que vai se reurgir na nota fiscal. Depois de STIPI, conferindo está tudo correto, irei na aba de serviços, que vai estar o vencimento da nota, também informando. Quando o serviço, quando o passemamento fala, como foi só de uma parcela, tudo certo te embater no compv, sem possível pagamento a 60 dias da entrega da emissão da nota fiscal, irei clicar carimbo e mensagem do corpo da nota. E se eu vou acrescentar, mei, o material é destinado a uso e consumo, vou acrescentar uso e consumo, banco, coisas como a valice, se trata de não pagar na hora, ao longo prazo vou colocar o banco, e o número do PV, na parte de baixo, número de série, que é o de acordo que o setor logístico me passou. Os dados da empresa, vou conferir junto, com a opção de divendas, se dá batendo tudo certinho. Assim que eu verifique que está tudo correto, eu posso confirmar a nota fiscal. Confirmando a nota fiscal, vai surgir o número da nota. Vou fazer todo o detalhe certinho, surgiu a número da nota fiscal, e a travesse 5.1, 5.8, vou imprimir uma via, assim que imprimi, vou clicar na parte fechada, e assim foi feito o fatoramento desse pedido.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Fábio 2 <span class="dur mono">2:20</span></summary>
+      <div class="transcript-body"><p>iniciando mais um faturamento do mercado livre através do Easy, no sistema o PV 306014 da FAMETAL, uma vinda realizada através do portal mercado livre e estou iniciando agora o faturamento, vou pegar as informações através do cetologismo que foi informando aqui vai ser um volume, vou pegar o número de série do produto, ao pegar as informações vou iniciar no volume, o peso, quantidade, depois as informações tudo certinho, vou em totais impostos, vou bater o valor da venda, se está batendo tudo certinho com o sistema é uma empresa, não vai ter que não construir falta, não precisa conferir, vou conferir o ICMS, o CST está tudo certinho também tudo certo, vou em carimbo e mensagem do corpo, sempre acrescentando leis, material, tal uso e consumo de pedido uma venda foi vendida através do ECOMES, o número do PV e o número de série, como se trata de inversor, a ver, é um número de série e é que você está na nota, dados da empresa e mensagem fixa, vou bater também novamente com o pedido se o CEPTA batendo de acordo com o pedido e com o sistema, tudo certo, batendo com o endereço, estará efetando o faturamento assim que se sugerir a nota fiscal, ele entra no mercado livre novamente, acrescentar o XMR da nota através do cliente que estará gerando a etiqueta que eu também, ou gerar a etiqueta, estaria repassando para o meu setor logístico para finalizando este processo do mercado livre</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Fábio 3 <span class="dur mono">2:52</span></summary>
+      <div class="transcript-body"><p>estou iniciando o processo de faturamento do mercado livre do pv36013 vou pegar o número de série através do retorno que eu tive do meu cetologístico, a quantidade de volume, vou praba, ok? vou continuar colocando volume, um quilo e uma quantidade no totais de impostos como vai ter o default? estou verificando, você vai bater o valor certinho vou fazer o que eu batei do certo, vou dar continuidade no processo porque todos os impostos batem também o valor do produto e nem clicar na parte de carimbo do corpo da nota, vou acrescentar no lei o material eu uso e consumo de acordo que estão pedidos de venda e é como esse, foi vendido através de uma plataforma e o número do pv identificando e o número de série acrescentando o número de série, vou em dados da empresa e mensagem fixa que está informando a razão social quem quer o comprador, o D.D. Wilson Silva Mota, o CPF dele, o endereço nessa parte vou verificar se o CEP do comprador está batendo corretamente com pv se não vai obter um erro, vou acrescentar o xml dentro do portal do mercado livre o CPF, o CEP batendo tudo certinho com pedido de venda vou confirmar a nota fiscal é faturado através da nota fiscal 5233 agora vou através do Google, vou entrar no mercado livre na parte de mercado livre, na partida, vai estar escrito o meu nome Fábio vou em vendas, vendas, vou procurar o nome do cliente o D.D. Wilson, vou informar a nota fiscal que vou pegar o xml da nota que vai me gerar a etiqueta, girando a etiqueta vou pegar a etiqueta e vou abaixar informar o número da nota tudo certinho, estar aí enviando para o meu setor logístico assim assim o que acontece o processo no mercado livre</p></div>
+    </details>
+  </section>
+
+  <!-- ============ JEFERSON ============ -->
+  <section class="person" data-person="jeferson">
+    <div class="person-head">
+      <h2>Jeferson</h2>
+      <span class="role-tag">Operações · Logística · Importação</span>
+    </div>
+    <p class="person-sub">5 áudios · 5 processos distintos</p>
+
+    <h3 class="section-title">Fluxos identificados</h3>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Faturamento de serviços — filial ES (dois sistemas)</h3>
+        <span class="process-source mono">Jeferson 1</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Receber e-mail do Diligenciamento autorizando o faturamento (serviço já entregue ao cliente).</li>
+        <li data-n="2">No ERP: localizar o PV, dar baixa no pedido de venda, ir em Opções de Cadastro → Emitir Nota Fiscal → Simulação de NFS-e.</li>
+        <li data-n="3">Desmarcar retenção de IR (varia conforme o tipo de serviço); em Descrição da Natureza, escolher o CFOP — <code>5933</code> dentro do estado ou <code>6933</code> fora do estado; movimentação de estoque = nenhum.</li>
+        <li data-n="4">Anotar os valores das abas Totais, Impostos e Parcelamento — são a referência para o passo seguinte.</li>
+        <li data-n="5">No Portal Nacional NFS-e: login com o certificado digital da filial, escolher Emissão de Nota Fiscal → Emissão Completa.</li>
+        <li data-n="6">Preencher o tomador do serviço pelo CNPJ (dados vêm automaticamente da Receita Federal); local da prestação = Espírito Santo; código de serviço conforme LC 116.</li>
+        <li data-n="7">Preencher a descrição conforme exigência do cliente (código da licença/serviço, nº RF, pedido, item, FRS, contrato) e os dados bancários para pagamento; selecionar o código NBS.</li>
+        <li data-n="8">Informar o valor do serviço; em tributação municipal, responder "não" às perguntas de regime especial/suspensão/retenção/benefício/dedução — alíquota de ISS calculada automaticamente (nesse caso, 3%).</li>
+        <li data-n="9">Em tributação federal, escolher "Operação Tributada com Alíquota Básica" — PIS <code>0,65%</code> e COFINS <code>3%</code>; conferir os valores calculados contra o ERP.</li>
+        <li data-n="10">Preencher o valor aproximado dos tributos (federal 3,65%, estadual 0%, municipal conforme o serviço).</li>
+        <li data-n="11">Conferir a tela-resumo, emitir a NF e baixar PDF/XML para envio ao cliente.</li>
+        <li data-n="12">Retornar ao ERP para finalizar o faturamento e encerrar o PV.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Recebimento e entrada de material (transportadora Eurolog/Schneider)</h3>
+        <span class="process-source mono">Jeferson 2</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Terças e sextas, receber e-mail com a relação de materiais a entregar nas janelas de segunda e quarta.</li>
+        <li data-n="2">Separar os PVs e conferir se as notas fiscais e códigos batem com o pedido de compra/venda do cliente.</li>
+        <li data-n="3">Enviar os XMLs à Eurolog com antecedência.</li>
+        <li data-n="4">Aguardar o e-mail de OK da Eurolog confirmando a conferência física do material.</li>
+        <li data-n="5">Dar entrada da nota fiscal.</li>
+        <li data-n="6">Enviar o pedido para separação, faturamento e envio ao cliente.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Controle de estoque — filial e importadora</h3>
+        <span class="process-source mono">Jeferson 3</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Semanalmente, solicitar à Eurolog o relatório WMS (WKI) com todos os itens em estoque.</li>
+        <li data-n="2">Gerar relatório interno do estoque das duas filiais e enviar antecipadamente (exigência da Eurolog desde há ~5 meses).</li>
+        <li data-n="3">Comparar o relatório interno com o da Eurolog.</li>
+        <li data-n="4">Quando há divergência, investigar item a item — nota fiscal não lançada, erro de conferência da Eurolog, etc.</li>
+        <li data-n="5">Corrigir para manter o estoque conforme.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Notas fiscais de serviços tomados — retenção de ISS</h3>
+        <span class="process-source mono">Jeferson 4</span>
+      </div>
+      <ol class="steps">
+        <li data-n="1">Receber as notas fiscais por e-mail e, há ~4 meses, também monitorar o Portal Nacional (notas unificadas pela nova legislação).</li>
+        <li data-n="2">Lançar diariamente todas as notas, com atenção especial à retenção de impostos.</li>
+        <li data-n="3">No fechamento do mês, a contabilidade envia relatório de conferência.</li>
+        <li data-n="4">Conferir se todas as notas com retenção tiveram o ISS corretamente recolhido.</li>
+      </ol>
+    </div>
+
+    <div class="process">
+      <div class="process-head">
+        <h3 class="process-title">Entrada de material importado</h3>
+        <span class="process-source mono">Jeferson 5</span>
+      </div>
+      <p class="branch-label">Cenário A — importação direta, sem intermediador</p>
+      <ol class="steps">
+        <li data-n="1">A transportadora entrega diretamente na matriz ou filial.</li>
+        <li data-n="2">Solicitar a DI (Declaração de Importação) à transportadora — valores pagos e impostos recolhidos.</li>
+        <li data-n="3">Criar o PV no sistema com essas informações e emitir a NF de entrada.</li>
+      </ol>
+      <p class="branch-label">Cenário B — via intermediador</p>
+      <ol class="steps">
+        <li data-n="1">O intermediador envia arquivos com documentos, produtos, impostos e valores pagos.</li>
+        <li data-n="2">Ler o arquivo no sistema <code>CEBRAI</code>, já que o ERP não consegue interpretá-lo diretamente.</li>
+        <li data-n="3">Extrair as taxas e valores, criar o PV e emitir a NF de entrada.</li>
+        <li data-n="4">Enviar a NF emitida à transportadora para a entrega do material (matriz ou filial).</li>
+        <li data-n="5">Na filial: a Eurolog confere o material e libera o check-in.</li>
+        <li data-n="6">Dar baixa no pedido de compra.</li>
+        <li data-n="7">Iniciar a separação do pedido de venda com destino a cada cliente.</li>
+      </ol>
+    </div>
+
+    <h3 class="section-title">Transcrições</h3>
+
+    <details class="transcript">
+      <summary>Jeferson 1 <span class="dur mono">7:31</span></summary>
+      <div class="transcript-body"><p>Processo de faturamento de serviços pela filial Espírito Santo. O primeiro ponto a ser observado antes do início do faturamento, e que o Departamento de Diligenciamento deve enviar um e-mail com a autorização para esse faturamento, informando que o serviço já foi entregue ao cliente. O faturamento acontece em dois ambientes distintos, visto que o sistema ISE não possui comunicação com o sistema de emissão de notas fiscais de serviço do governo, seja ele o Porto Nacional, como é o caso do Espírito Santo, ou com o EPCF Seta Prefeitura, como é o caso da Matriz, em contagem. No sistema ISE, acesse pedido de vendas, procure pelo número do PV e clique em Baixar pedido de venda. Após, acesse opções de cadastro e clique em Emetir nota fiscal. Na tela de Opções para Emissões de nota fiscal, escolha a opção Simulação de NFSE. Desmarque a opção de Retensão de Imposto de Renda. No caso de licenciamento, não há nenhum tipo de retenção, mas deve ser observado qual tipo de serviço. Exemplo, o serviço de gearia vai haver retenções de piscofins e imposto de renda. Em Descrição da Natureza deve ser escolher o Código CFOP, sendo 59,33 para quando a prestação de serviço é dentro do mesmo estado e para quando é fora do estado 69,33. Em Movimentação de Stoke, vai ser sempre a opção de nenhum. Clique em OK e será aberta uma nova janela com os dados para a Emissão da nota fiscal. Os principais pontos, no caso da Emissão de serviços, as principais abas serão totais e impostos e parcelamentos, visto que essas abas é onde constam os detalhes, os valores que precisam ser lançados no portal nacional. Já no navegador, acesse o portal NFSE.gov.br e log com o certificado digital da filial. Na tela inicial, clique em Emissão de nota fiscal, Emissão completa. Na aba de pessoas que é a primeira aba para Emissão da nota, escolha a data de competência, sendo sempre a data do dia da emissão. No primeiro boloco emitente da NFSE, esses dados são carregados de forma automática. Visto que o próprio governo busca essas informações no cadastro nacional de pessoa jurídica da Receita Federal. No segundo bloco, o tomador do serviço marque sempre a opção Brasil. O menús será expandido e abrirá os campos para preenchimento. Informe o número do CNPJ do tomador do serviço. Os dados do tomador serão buscados na base nacional da Receita Federal. Confira o nome, a razão social e os dados de endereço. Telefone e e-mail não são obrigatórios. No final da página, clique em Avançar para a nova etapa. Na nova página, em Local de Prestação de serviço, escolha o município onde o serviço foi prestado. Neste caso, sempre cerra Espírito Santo. O bloco Serviço Prestado digite o número do código de serviço conforme a lê complementar 116. Licenciamento vai ser o código 01, 0501. Licenciamento ou sessão de direito do uso de programa de computador. Responda à pergunta, o serviço prestado é um caso de imunidade, expostação de serviço ou não incidência de ISSQN. Neste caso, a resposta também será sempre não. Em descrição do serviço, deve ser colocada as informações conforme exigência do cliente. Nesse fatoramento, como é a Vale, ela disponibilizará uma FRS, onde contém as informações que devem ser digitadas na descrição. Exigência do cliente deve constar o código da licença ou do serviço o número da RF, o número do pedido, o número do item, o número da FRS e o número do contrato. Além dessas informações, deve-se constar o vencimento conforme informado no sistema EASY e os dados para o pagamento do serviço para mais. O crédito em conta é informado dos bancos do Brasil e Banco Itaú. O mesmo bloco também deve ser selecionado o item de NBS, o nome emclatura brasileira de serviços. Esse dado, nesse código, está disponível em uma tabela que nós utilizamos, que foi disponibilizada pelo próprio portal nacional. No final da página, cliquem Avançar. Na nova aba aberta, terá as informações de... Será a aba onde serão colocadas as informações do valor do serviço e da tributação. No primeiro bloco, em valor do serviço prestado, coloque o valor total do serviço. O bloco seguinte, tributação municipal, responda à pergunta regime especial de tributação. Para o caso da mais, a resposta será sempre nenhum. E também responda às perguntas. Há exigibilidade de reconhecimento de ISS-QN devido nessa operação, esta suspensa não. A retenção de ISS-QN pelo tomador ou pelo intermediário, não. Esses serviços prestados estão amparados para algum benefício municipal, não. E será aplicado algum tipo de dedução ou redução? Não. No final desse bloco, aparecerá na tela Alicota, que é informada automaticamente, neste caso 3%. O valor da base de cálculo de ISS, que será o valor total do fatoramento, e o valor do ISS, que deve ser confirmado no sistema ISE. No bloco seguinte, em tributação federal, em situação tributária do PIS e do CoFins, escolha a opção Operação Tributada com a Alicota Básica, Código 01. O minúcio será expandido e abrirá o campo para informar a Alicota de PIS e CoFins, sendo para PIS 0,6% e 5% e para CoFins 3%. A base de cálculo do PIS e CoFins também será o valor total do fatoramento. O próprio portal calculará os valores do PIS e do CoFins, que deve ser confirmado com o valor calculado pelo sistema ISE. Em tipo de retenção de PIS, CoFins e CSLL, para o caso de licenciamento, será não retido, mas deve ser observado o tipo de serviço que está sendo prestado. No bloco seguinte, em valor aproximado dos tributos, deve ser preenchido com o percentual dos impostos, de acordo com o ente federado, sendo para a Federação 3,65, que é os 3% de CoFins e 0,65 de PIS, em estadual sempre zero, pois é uma impressação de serviço na incidência de impostos estaduais, e em municipal o mesmo percentual do serviço, nesse caso como é licenciamento 3%. Clique em Avançar. Na próxima etapa, será apresentado todas as informações preenchidas para a conferência. E logo após, clique em Emetir NF e baixe a nota fiscal, sendo o arquivo PDF e o XML para enviando pelo cliente. Retorne o sistema ISE e finalize o processo de faturamento, para que esse faturamento conche para o financeiro, e finalize também o PV.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Jeferson 2 <span class="dur mono">0:57</span></summary>
+      <div class="transcript-body"><p>Recebimento e entrada de material da Schneider. Conforme acordada entre a Eurologa e a transportadora, a Schneider e a MAIS, às terças e sextas-feiras nós recebemos o e-mail com a relação de todos os materiais que serão entregues às janelas de segunda e quarta Neurologa. O primeiro processo é a impressão das notas fiscais. Nós separamos todos os PVs, verificamos se as notas fiscais, os códigos, a questão de acordo com o que está no pedido de compra, de pedido de venda do cliente. Enviamos os XMLs com antecedência para a Eurologa. A Eurologa, assim que termina, o Chequinhos envia um e-mail dando o OK, que todo o material chegou de acordo e aí esse material, a gente está à entrada na nota fiscal e o material envia o pedido para a separação para efetuar o aturamento e enviar para o cliente.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Jeferson 3 <span class="dur mono">0:58</span></summary>
+      <div class="transcript-body"><p>Controle de estoque da filial e da importadora. Semanalmente nós fazemos a solicitação para a Eurolog do relatório WKI, que é a relação de todos os itens em estoque. Porém, conforme exigência da Eurolog há uns cinco meses, a gente tem que fazer o envio antecipado do nosso estoque, então nós geramos um relatório com o estoque das duas filiais e encaminhamos pelo log. A Eurolog nos envia esse arquivo WKI e nós fazemos a comparação entre um e outro a fim de identificar se há alguma divergência entre o nosso estoque do sistema e o controle da Eurolog. E caso seja identificado, nós buscamos item a item, o que aconteceu, o que ocorreu, se foi algum tipo de nota fiscal que não foi dada a entrada, se foi algum erro de conferência da Eurolog, buscando sempre manter o estoque dentro dos conformes.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Jeferson 4 <span class="dur mono">1:09</span></summary>
+      <div class="transcript-body"><p>Notas fiscais de serviços tomados. Mensalmente nós recebemos diversas notas fiscais de serviços que são tomados, os nossos sistemas e outros prestadores de serviços. Essas notas fiscais geralmente chegam por e-mail, mas há mais ou menos uns quatro meses nós passamos a monitorar o portal nacional de notas fiscais. De acordo com a nova legislação, as notas são unificadas nesse sistema, o que nos permite acompanhar diariamente e que todas as notas fiscais sejam lançadas dentro do prazo correto. A principal orientação no caso das notas fiscais de serviços tomados é a com a retenção dos impostos. Então nós fazemos o lançamento de todas as notas, que é um serviço diário, e no final do mês, assim que a contabilidade faz o fechamento, ela nos envia o relatório para a conferência. Então nós verificamos, conferimos todas as notas fiscais que obteve a retenção, para que seja recolhido os impostos, no caso ISS-QN.</p></div>
+    </details>
+
+    <details class="transcript">
+      <summary>Jeferson 5 <span class="dur mono">1:50</span></summary>
+      <div class="transcript-body"><p>Entradas de material importado. Nesse caso há duas situações. Quando a mercadoria vem de importação direta sem um intermediador, a transportadora faz a entrega diretamente na nossa matriz zona filial. Nesse caso o primeiro passo que nós tomamos é fazer a solicitação da DIH para a transportadora, na qual esse documento vai constar todos os valores que foram pagos, os impostos recolhidos. No nosso sistema nós fazemos a criação de um PV com todas essas informações e fazemos a emissão da nota fiscal de entrada. Quando esse material já vem através de um intermediador, nesse caso a transporte nos envia os arquivos com todos os documentos, com todas as informações também dos produtos, os impostos e tudo que foi pago. E esse arquivo que ela nos envia, a gente utiliza um sistema do CEBRAI por causa que o nosso sistema não consegue ler esse arquivo. E de lá nós tiramos todas as informações também de todas as taxas e valores que foram pagos, criamos o PV e a entrada da nota fiscal. Com essa nota fiscal emitida nós fazemos o envio dela para transporte, para que a transporte faça a entrega do material, ou seja, aqui na matriz ou seja na filial. No caso da filial, assim que o material chega, a Eurolog faz a conferência e nos libera o check-in para que a gente dae baixa no pedido de compra. Logo após a gente da baixa no pedido de compra, o primeiro passo já é a separação do pedido de venda e o destino a cada um dos clientes.</p></div>
+    </details>
+  </section>
+
+  <footer class="doc-footer">
+    Transcrição automática (Whisper, pt) a partir de áudios internos — termos técnicos e siglas podem conter imprecisões, ver callout "A confirmar com Daniel" no topo da página.
+  </footer>
+
+</div>
+</div>
+
+<script>
+  document.querySelectorAll('nav.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('section.person').forEach(function(s){ s.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelector('section.person[data-person="' + btn.dataset.person + '"]').classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+</script>
+
+<script>
+(function(){
+  var HASH = "57fd661d264590b4152a25a891e10bb60abcc9313320732d2f205f7f05150897";
+  var gate = document.getElementById('gate');
+  var content = document.getElementById('content');
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('gate-password');
+  var error = document.getElementById('gate-error');
+
+  function sha256Hex(message){
+    var buf = new TextEncoder().encode(message);
+    return crypto.subtle.digest('SHA-256', buf).then(function(hashBuffer){
+      return Array.from(new Uint8Array(hashBuffer)).map(function(b){
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+
+  function unlock(){
+    gate.classList.add('hidden');
+    content.classList.remove('hidden');
+    try { sessionStorage.setItem('mapeamento-auth', '1'); } catch(e){}
+  }
+
+  try {
+    if (sessionStorage.getItem('mapeamento-auth') === '1') unlock();
+  } catch(e){}
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    sha256Hex(input.value).then(function(hex){
+      if (hex === HASH){
+        unlock();
+      } else {
+        error.style.display = 'block';
+        input.value = '';
+        input.focus();
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
